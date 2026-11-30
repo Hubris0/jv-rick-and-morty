@@ -19,12 +19,12 @@ public class SeriesCharacterSpecificationBuilder implements SpecificationBuilder
     @Override
     public Specification<SeriesCharacter> build(SeriesCharacterSearchParameters searchParameters) {
         Specification<SeriesCharacter> spec = Specification.unrestricted();
-        if (searchParameters.names() != null && searchParameters.names().length > 0) {
+        String name = searchParameters.name();
+        if (name != null && !name.isBlank()) {
             spec = spec.and(seriesCharacterSpecificationProviderManager
                     .getSpecificationProvider(NAME_KEY)
-                    .getSpecification(searchParameters.names()));
+                    .getSpecification(name));
         }
-
         return spec;
     }
 }

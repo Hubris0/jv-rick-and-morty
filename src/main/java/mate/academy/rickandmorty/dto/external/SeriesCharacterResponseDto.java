@@ -10,5 +10,6 @@ import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SeriesCharacterResponseDto {
 
+    private SeriesCharacterInfoDto info;
     private List<SeriesCharacterResultDto> results;
 }

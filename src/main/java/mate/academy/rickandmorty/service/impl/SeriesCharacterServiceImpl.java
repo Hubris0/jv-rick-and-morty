@@ -1,7 +1,7 @@
 package mate.academy.rickandmorty.service.impl;
 
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import lombok.RequiredArgsConstructor;
 import mate.academy.rickandmorty.dto.internal.SeriesCharacterDto;
 import mate.academy.rickandmorty.dto.internal.SeriesCharacterSearchParameters;
@@ -12,6 +12,7 @@ import mate.academy.rickandmorty.repository.series.character.SeriesCharacterRepo
 import mate.academy.rickandmorty.repository.series.character.SeriesCharacterSpecificationBuilder;
 import mate.academy.rickandmorty.service.SeriesCharacterClient;
 import mate.academy.rickandmorty.service.SeriesCharacterService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -38,14 +39,19 @@ public class SeriesCharacterServiceImpl implements SeriesCharacterService {
 
     @Override
     public SeriesCharacterDto findRandom() {
-        int bound = (int) seriesCharacterRepository.count();
-        Random rand = new Random();
-        long randLong = rand.nextInt(1, bound);
+        long count = seriesCharacterRepository.count();
+        if (count == 0) {
+            throw new EntityNotFoundException(
+                    "Can't find any character from Rick and Morty series");
+        }
+
+        int index = ThreadLocalRandom.current().nextInt((int) count);
         SeriesCharacter seriesCharacter = seriesCharacterRepository
-                .findById(randLong)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Can't find any character from Rick and Morty series"));
+                .findAll(PageRequest.of(index, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Can't find any character from Rick and Morty series"));
         return seriesCharacterMapper.toDto(seriesCharacter);
     }
 
