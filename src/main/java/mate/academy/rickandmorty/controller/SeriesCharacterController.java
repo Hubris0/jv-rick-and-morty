@@ -1,6 +1,7 @@
 package mate.academy.rickandmorty.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import mate.academy.rickandmorty.dto.internal.SeriesCharacterSearchParameters;
 import mate.academy.rickandmorty.service.SeriesCharacterService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Series character management",
@@ -28,10 +30,12 @@ public class SeriesCharacterController {
     }
 
     @GetMapping("/name")
-    @Operation(summary = "Search a series character by a name",
-            description = "Search a list of Rick and Morty characters"
-                    + " that names match provided parameters")
-    public List<SeriesCharacterDto> search(SeriesCharacterSearchParameters searchParameters) {
-        return seriesCharacterService.search(searchParameters);
+    @Operation(summary = "Search series characters by name",
+            description = "Get all Rick and Morty characters whose name contains"
+                    + " the provided string (case-insensitive)")
+    public List<SeriesCharacterDto> search(
+            @Parameter(description = "Part of the character's name", example = "rick")
+            @RequestParam String name) {
+        return seriesCharacterService.search(new SeriesCharacterSearchParameters(name));
     }
 }
